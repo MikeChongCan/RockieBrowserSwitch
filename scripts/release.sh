@@ -145,7 +145,7 @@ step "Commit, tag, push"
 git add "$PBXPROJ" BrowserClutch/Info.plist
 git commit -m "Release $TAG"
 git tag -a "$TAG" -m "Release $TAG"
-git push origin main "$TAG"
+git -c credential.helper= -c "credential.helper=!f(){ echo username=$GH_USER; echo password=\$GH_TOKEN; }; f" push origin main "$TAG"
 
 step "GitHub release"
 PREV_TAG=$(git describe --tags --abbrev=0 "$TAG^" 2>/dev/null || true)
