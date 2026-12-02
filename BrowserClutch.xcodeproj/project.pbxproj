@@ -21,6 +21,11 @@
 		A1000015 /* Notifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000015 /* Notifications.swift */; };
 		A1000016 /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000016 /* AboutView.swift */; };
 		A1000017 /* RuleRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000017 /* RuleRow.swift */; };
+		A1000018 /* BrowserCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000018 /* BrowserCatalog.swift */; };
+		A1000019 /* BrowserDiscovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000019 /* BrowserDiscovery.swift */; };
+		A100001A /* ProfileDiscovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200001A /* ProfileDiscovery.swift */; };
+		A100001B /* LaunchArgumentBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200001B /* LaunchArgumentBuilder.swift */; };
+		A100001C /* SettingsSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200001C /* SettingsSections.swift */; };
 		FCC9BCD42F242F2D00F36C20 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = FCC9BCD32F242F2D00F36C20 /* AppIcon.icns */; };
 		SP000003 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = SP000002 /* Sparkle */; };
 		SP000011 /* UpdaterViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = SP000010 /* UpdaterViewModel.swift */; };
@@ -28,6 +33,13 @@
 		B1000002 /* DomainMatchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000002 /* DomainMatchTests.swift */; };
 		B1000003 /* RuleEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000003 /* RuleEngineTests.swift */; };
 		B1000004 /* RoutingConfigTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000004 /* RoutingConfigTests.swift */; };
+		B1000005 /* BrowserDiscoveryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000005 /* BrowserDiscoveryTests.swift */; };
+		B1000006 /* ProfileDiscoveryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000006 /* ProfileDiscoveryTests.swift */; };
+		B1000007 /* LaunchArgumentBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000007 /* LaunchArgumentBuilderTests.swift */; };
+		B1000008 /* ConfigManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000008 /* ConfigManagerTests.swift */; };
+		B1000009 /* RuleEngineOrderingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000009 /* RuleEngineOrderingTests.swift */; };
+		B100000A /* RuleItemTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B200000A /* RuleItemTests.swift */; };
+		B100000B /* BrowserLauncherCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B200000B /* BrowserLauncherCacheTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -57,12 +69,24 @@
 		A2000015 /* Notifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifications.swift; sourceTree = "<group>"; };
 		A2000016 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
 		A2000017 /* RuleRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuleRow.swift; sourceTree = "<group>"; };
+		A2000018 /* BrowserCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserCatalog.swift; sourceTree = "<group>"; };
+		A2000019 /* BrowserDiscovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserDiscovery.swift; sourceTree = "<group>"; };
+		A200001A /* ProfileDiscovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileDiscovery.swift; sourceTree = "<group>"; };
+		A200001B /* LaunchArgumentBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchArgumentBuilder.swift; sourceTree = "<group>"; };
+		A200001C /* SettingsSections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSections.swift; sourceTree = "<group>"; };
 		A3000001 /* RockieBrowserSwitch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RockieBrowserSwitch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		FCC9BCD32F242F2D00F36C20 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
 		B2000001 /* SourceMatchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourceMatchTests.swift; sourceTree = "<group>"; };
 		B2000002 /* DomainMatchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DomainMatchTests.swift; sourceTree = "<group>"; };
 		B2000003 /* RuleEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuleEngineTests.swift; sourceTree = "<group>"; };
 		B2000004 /* RoutingConfigTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutingConfigTests.swift; sourceTree = "<group>"; };
+		B2000005 /* BrowserDiscoveryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserDiscoveryTests.swift; sourceTree = "<group>"; };
+		B2000006 /* ProfileDiscoveryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileDiscoveryTests.swift; sourceTree = "<group>"; };
+		B2000007 /* LaunchArgumentBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchArgumentBuilderTests.swift; sourceTree = "<group>"; };
+		B2000008 /* ConfigManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigManagerTests.swift; sourceTree = "<group>"; };
+		B2000009 /* RuleEngineOrderingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuleEngineOrderingTests.swift; sourceTree = "<group>"; };
+		B200000A /* RuleItemTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuleItemTests.swift; sourceTree = "<group>"; };
+		B200000B /* BrowserLauncherCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserLauncherCacheTests.swift; sourceTree = "<group>"; };
 		B3000002 /* BrowserClutchTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BrowserClutchTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		SP000010 /* UpdaterViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdaterViewModel.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -102,6 +126,13 @@
 				B2000002 /* DomainMatchTests.swift */,
 				B2000003 /* RuleEngineTests.swift */,
 				B2000004 /* RoutingConfigTests.swift */,
+				B2000005 /* BrowserDiscoveryTests.swift */,
+				B2000006 /* ProfileDiscoveryTests.swift */,
+				B2000007 /* LaunchArgumentBuilderTests.swift */,
+				B2000008 /* ConfigManagerTests.swift */,
+				B2000009 /* RuleEngineOrderingTests.swift */,
+				B200000A /* RuleItemTests.swift */,
+				B200000B /* BrowserLauncherCacheTests.swift */,
 			);
 			path = BrowserClutchTests;
 			sourceTree = "<group>";
@@ -116,6 +147,11 @@
 				A2000017 /* RuleRow.swift */,
 				A2000016 /* AboutView.swift */,
 				A2000013 /* Detectors.swift */,
+				A2000018 /* BrowserCatalog.swift */,
+				A2000019 /* BrowserDiscovery.swift */,
+				A200001A /* ProfileDiscovery.swift */,
+				A200001B /* LaunchArgumentBuilder.swift */,
+				A200001C /* SettingsSections.swift */,
 				A2000015 /* Notifications.swift */,
 				A2000010 /* Logger.swift */,
 				A2000004 /* ConfigManager.swift */,
@@ -241,6 +277,11 @@
 				A1000017 /* RuleRow.swift in Sources */,
 				A1000016 /* AboutView.swift in Sources */,
 				A1000013 /* Detectors.swift in Sources */,
+				A1000018 /* BrowserCatalog.swift in Sources */,
+				A1000019 /* BrowserDiscovery.swift in Sources */,
+				A100001A /* ProfileDiscovery.swift in Sources */,
+				A100001B /* LaunchArgumentBuilder.swift in Sources */,
+				A100001C /* SettingsSections.swift in Sources */,
 				A1000015 /* Notifications.swift in Sources */,
 				A1000008 /* Logger.swift in Sources */,
 				A1000004 /* ConfigManager.swift in Sources */,
@@ -259,6 +300,13 @@
 				B1000002 /* DomainMatchTests.swift in Sources */,
 				B1000003 /* RuleEngineTests.swift in Sources */,
 				B1000004 /* RoutingConfigTests.swift in Sources */,
+				B1000005 /* BrowserDiscoveryTests.swift in Sources */,
+				B1000006 /* ProfileDiscoveryTests.swift in Sources */,
+				B1000007 /* LaunchArgumentBuilderTests.swift in Sources */,
+				B1000008 /* ConfigManagerTests.swift in Sources */,
+				B1000009 /* RuleEngineOrderingTests.swift in Sources */,
+				B100000A /* RuleItemTests.swift in Sources */,
+				B100000B /* BrowserLauncherCacheTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

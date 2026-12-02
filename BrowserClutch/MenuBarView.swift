@@ -4,8 +4,20 @@ struct MenuBarView: View {
     @ObservedObject var updaterViewModel: UpdaterViewModel
     @Environment(\.openSettings) private var openSettings
     @State private var currentDefault = ConfigManager.shared.load().defaultBrowser
+    @State private var browsers: [BrowserInfo] = []
+
+    private let log = Logger.shared
 
     var body: some View {
+        content
+            .onAppear(perform: refresh)
+            .onReceive(NotificationCenter.default.publisher(for: .browserInventoryDidChange)) { _ in
+                refresh()
+            }
+    }
+
+    @ViewBuilder
+    private var content: some View {
         if !DefaultBrowser.isSet {
             Button("Set as Default Browser...") {
                 DefaultBrowser.openSettings()
@@ -17,7 +29,7 @@ struct MenuBarView: View {
             .font(.caption)
             .foregroundColor(.secondary)
 
-        ForEach(BrowserDetector.detect()) { browser in
+        ForEach(browsers) { browser in
             let selected = browser.bundleId == currentDefault
             if let icon = browser.icon {
                 Button(
@@ -55,15 +67,44 @@ struct MenuBarView: View {
         .keyboardShortcut("q", modifiers: .command)
     }
 
+    /// Rescan whenever the menu opens so a freshly installed browser appears
+    /// without restarting (design 3.6).
+    private func refresh() {
+        let config = ConfigManager.shared.load()
+        currentDefault = config.defaultBrowser
+        let hidden = config.hiddenBrowserIds
+
+        DispatchQueue.global(qos: .userInitiated).async {
+            BrowserDetector.refreshDescriptors()
+            let detected = BrowserDetector.detect(hiddenBundleIds: hidden)
+            DispatchQueue.main.async {
+                browsers = detected
+            }
+        }
+    }
+
+    /// Quick switch clears `defaultProfile`, because that profile belonged to
+    /// the previous default browser. Bug B3: this also goes through
+    /// `ConfigManager.save` instead of writing the file directly.
+    ///
+    /// A failed save is logged and skipped: the menu keeps showing the previous
+    /// default rather than pretending the switch succeeded.
     private func select(_ bundleId: String) {
         let config = ConfigManager.shared.load()
-        let updated = RoutingConfig(defaultBrowser: bundleId, rules: config.rules)
+        let updated = RoutingConfig(
+            defaultBrowser: bundleId,
+            rules: config.rules,
+            defaultProfile: nil,
+            hiddenBrowsers: config.hiddenBrowsers
+        )
 
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        do {
+            try ConfigManager.shared.save(updated)
+        } catch {
+            log.error("Could not switch default browser to '\(bundleId)': \(error.localizedDescription)")
+            return
+        }
 
-        guard let data = try? encoder.encode(updated) else { return }
-        try? data.write(to: ConfigManager.shared.configFileURL)
         currentDefault = bundleId
         NotificationCenter.default.post(name: .configDidChange, object: nil)
     }

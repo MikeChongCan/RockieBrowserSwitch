@@ -7,7 +7,17 @@ final class RuleEngine {
 
     init(config: RoutingConfig) {
         self.config = config
-        self.rules = config.rules.sorted { $0.priority > $1.priority }
+        // Bug B5: `sorted(by:)` alone is not stable, so rules sharing a
+        // priority could be evaluated in an arbitrary order. The index in the
+        // config file is the secondary key.
+        rules = config.rules.enumerated()
+            .sorted { lhs, rhs in
+                if lhs.element.priority != rhs.element.priority {
+                    return lhs.element.priority > rhs.element.priority
+                }
+                return lhs.offset < rhs.offset
+            }
+            .map(\.element)
     }
 
     func find(forURL url: URL, sourceApp: (name: String, bundleId: String)?) -> LaunchOptions {
@@ -15,12 +25,14 @@ final class RuleEngine {
             log.debug("Rule '\(rule.id)' matched")
             return LaunchOptions.from(rule: rule)
         }
-        return LaunchOptions.default(browser: config.defaultBrowser)
+        return LaunchOptions.default(browser: config.defaultBrowser, profile: config.defaultProfile)
     }
 
     private func matches(rule: Rule, url: URL, sourceApp: (name: String, bundleId: String)?) -> Bool {
         guard rule.source != nil || rule.domain != nil else { return false }
-        if rule.source != nil && sourceApp == nil { return false }
+        if rule.source != nil && sourceApp == nil {
+            return false
+        }
 
         if let sourceMatch = rule.source, let sourceApp = sourceApp {
             if !sourceMatch.matches(appName: sourceApp.name, bundleId: sourceApp.bundleId) {

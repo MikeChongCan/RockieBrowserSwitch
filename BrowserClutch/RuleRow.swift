@@ -1,43 +1,44 @@
 import SwiftUI
 
-struct RuleItem: Identifiable, Equatable {
-    let id = UUID()
-    var appName: String?
-    var urlPattern: String?
-    var browser: String
-    var isPrivate: Bool = false
-    var newWindow: Bool = false
-
-    static func == (lhs: RuleItem, rhs: RuleItem) -> Bool {
-        lhs.id == rhs.id &&
-        lhs.appName == rhs.appName &&
-        lhs.urlPattern == rhs.urlPattern &&
-        lhs.browser == rhs.browser &&
-        lhs.isPrivate == rhs.isPrivate &&
-        lhs.newWindow == rhs.newWindow
-    }
-}
-
 struct RuleRow: View {
     @Binding var rule: RuleItem
     let apps: [AppInfo]
     let browsers: [BrowserInfo]
+    /// Profiles for the currently selected browser; empty when unsupported.
+    let profiles: [BrowserProfile]
+    let profileExists: Bool
     let canMoveUp: Bool
     let canMoveDown: Bool
     let onMoveUp: () -> Void
     let onMoveDown: () -> Void
     let onDelete: () -> Void
 
+    private var selectedBrowser: BrowserInfo? {
+        browsers.first { $0.bundleId == rule.browser }
+    }
+
     var body: some View {
-        HStack(spacing: 8) {
-            reorderButtons
-            appPicker
-            patternField
-            arrow
-            browserPicker
-            optionButtons
-            Spacer()
-            deleteButton
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 8) {
+                reorderButtons
+                appPicker
+                patternField
+                arrow
+                browserPicker
+                if showsProfilePicker {
+                    profilePicker
+                }
+                optionButtons
+                Spacer()
+                deleteButton
+            }
+
+            if let message = warningMessage {
+                Text(message)
+                    .font(.caption)
+                    .foregroundColor(.orange)
+                    .padding(.leading, 22)
+            }
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
@@ -47,6 +48,17 @@ struct RuleRow: View {
         )
     }
 
+    private var showsProfilePicker: Bool {
+        selectedBrowser?.supportsProfiles == true && !profiles.isEmpty
+    }
+
+    private var warningMessage: String? {
+        guard selectedBrowser?.supportsProfiles == true, rule.profile != nil, !profileExists else {
+            return nil
+        }
+        return "Profile not found, the default profile will be used"
+    }
+
     private var optionButtons: some View {
         HStack(spacing: 4) {
             Button {
@@ -54,21 +66,41 @@ struct RuleRow: View {
             } label: {
                 Image(systemName: rule.isPrivate ? "eye.slash.fill" : "eye.slash")
                     .font(.system(size: 11))
-                    .foregroundColor(rule.isPrivate ? .purple : .secondary.opacity(0.4))
+                    .foregroundColor(privateColor)
             }
             .buttonStyle(.plain)
-            .help("Private/Incognito mode")
+            .disabled(!supportsPrivate)
+            .help(supportsPrivate ? "Private/Incognito mode" : "This browser does not support private mode")
 
             Button {
                 rule.newWindow.toggle()
             } label: {
                 Image(systemName: rule.newWindow ? "macwindow.badge.plus" : "macwindow")
                     .font(.system(size: 11))
-                    .foregroundColor(rule.newWindow ? .blue : .secondary.opacity(0.4))
+                    .foregroundColor(newWindowColor)
             }
             .buttonStyle(.plain)
-            .help("Open in new window")
+            .disabled(!supportsNewWindow)
+            .help(supportsNewWindow ? "Open in new window" : "This browser does not support new windows")
         }
+    }
+
+    private var supportsPrivate: Bool {
+        selectedBrowser?.supportsPrivate ?? false
+    }
+
+    private var supportsNewWindow: Bool {
+        selectedBrowser?.supportsNewWindow ?? false
+    }
+
+    private var privateColor: Color {
+        guard supportsPrivate else { return .secondary.opacity(0.2) }
+        return rule.isPrivate ? .purple : .secondary.opacity(0.4)
+    }
+
+    private var newWindowColor: Color {
+        guard supportsNewWindow else { return .secondary.opacity(0.2) }
+        return rule.newWindow ? .blue : .secondary.opacity(0.4)
     }
 
     private var reorderButtons: some View {
@@ -114,8 +146,8 @@ struct RuleRow: View {
 
     private var patternField: some View {
         TextField("*", text: Binding(
-            get: { rule.urlPattern ?? "" },
-            set: { rule.urlPattern = $0.isEmpty ? nil : $0 }
+            get: { rule.urlPattern },
+            set: { rule.urlPattern = $0 }
         ))
         .textFieldStyle(.roundedBorder)
         .frame(width: 100)
@@ -141,6 +173,22 @@ struct RuleRow: View {
         }
         .labelsHidden()
         .frame(width: 100)
+    }
+
+    private var profilePicker: some View {
+        Picker("", selection: Binding(
+            get: { rule.profile ?? "__default__" },
+            set: { rule.profile = $0 == "__default__" ? nil : $0 }
+        )) {
+            Text("Default").tag("__default__")
+            Divider()
+            ForEach(profiles) { profile in
+                Text(profile.displayName).tag(profile.id)
+            }
+        }
+        .labelsHidden()
+        .frame(width: 100)
+        .help("Browser profile")
     }
 
     private var deleteButton: some View {

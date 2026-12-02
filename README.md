@@ -31,6 +31,9 @@
 - **Priority rules** — Control which rule wins when multiple match
 - **Private/Incognito mode** — Open URLs in private browsing mode
 - **New window option** — Force URLs to open in a new browser window
+- **Auto browser discovery** — Finds every installed browser (Chrome channels, Edge, Brave, Firefox variants, Zen, and more); the list updates when apps are installed or removed
+- **Profiles** — Rules can open a Chromium profile (`--profile-directory`) or a Firefox profile (`-P … -no-remote`). Safari and Arc have no profile support
+- **Hide apps** — Hide any detected app from the browser list
 - **Menu bar app** — Lives quietly in your menu bar
 - **Settings panel** — Configure rules, default browser, and preferences
 - **About panel** — View app version and info
@@ -115,7 +118,7 @@ Domain patterns support wildcards and regex:
 - [x] About panel
 - [x] App menu with Settings shortcut
 - [x] Use standard config directory (`~/.config/browserclutch/`)
-- [ ] Chrome profile selection
+- [x] Chrome and Firefox profile selection
 
 ---
 
