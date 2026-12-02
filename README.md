@@ -1,23 +1,22 @@
 <p align="center">
-  <img src=".github/assets/app-icon.png" width="128" height="128" alt="Browser Clutch ®">
+  <img src=".github/assets/app-icon.png" width="128" height="128" alt="RockieBrowserSwitch">
 </p>
 
-<h1 align="center">Browser Clutch ®</h1>
+<h1 align="center">RockieBrowserSwitch</h1>
+
+<p align="center"><em>A fork of <a href="https://github.com/nikuscs/browser-clutch">Browser Clutch</a> by its contributors.</em></p>
 
 <p align="center">
   <strong>A browser picker for macOS that routes URLs to different browsers based on rules.</strong><br><br>
-  Tired of all links opening in the wrong browser? Browser Clutch sits in your menu bar<br>
+  Tired of all links opening in the wrong browser? RockieBrowserSwitch sits in your menu bar<br>
   and intercepts every URL click. Set rules by source app or domain pattern —<br>
   Slack links open in Chrome, GitHub in Firefox, everything else in your default browser.
 </p>
 
-<p align="center">
-  <a href="https://browserclutch.com">browserclutch.com</a>
-</p>
 
 <p align="center">
   <a href="../../releases/latest">
-    <img src="https://img.shields.io/github/v/release/nikuscs/browser-clutch?style=flat-square" alt="Release">
+    <img src="https://img.shields.io/github/v/release/MikeChongCan/RockieBrowserSwitch?style=flat-square" alt="Release">
   </a>
   <img src="https://img.shields.io/badge/macOS-14%2B-blue?style=flat-square" alt="macOS 14+">
   <img src="https://img.shields.io/badge/Swift-5-orange?style=flat-square" alt="Swift 5">
@@ -53,8 +52,8 @@
 ## Installation
 
 1. Download the latest DMG from [**Releases**](../../releases/latest)
-2. Open the DMG and drag **Browser Clutch ®** to Applications
-3. Launch Browser Clutch ®
+2. Open the DMG and drag **RockieBrowserSwitch** to Applications
+3. Launch RockieBrowserSwitch
 4. Set as default browser: **System Settings → Desktop & Dock → Default web browser**
 
 ---
@@ -62,9 +61,9 @@
 ## FAQ
 
 <details>
-<summary><strong>How do I set Browser Clutch ® as my default browser?</strong></summary>
+<summary><strong>How do I set RockieBrowserSwitch as my default browser?</strong></summary>
 <br>
-System Settings → Desktop & Dock → Default web browser → Browser Clutch ®
+System Settings → Desktop & Dock → Default web browser → RockieBrowserSwitch
 </details>
 
 <details>
@@ -88,7 +87,7 @@ The app is signed and notarized. If you see this warning, re-download the DMG fr
 <details>
 <summary><strong>How do I configure rules?</strong></summary>
 <br>
-Open Browser Clutch ® from the menu bar and use the Settings to add rules.
+Open RockieBrowserSwitch from the menu bar and use the Settings to add rules.
 </details>
 
 ---
@@ -147,3 +146,15 @@ make logs     # View debug logs
 <p align="center">
   <sub>⚠️ This app was partially vibe coded — it may contain bugs. Use at your own risk.</sub>
 </p>
+
+---
+
+## Releasing (fork maintainers)
+
+Releases are built on a local Mac, not in CI.
+
+1. Need: `asc` profile `default` (RockieStar), the `Developer ID Application: RockieStar Inc.` certificate, `gh` login as `MikeChongCan`, Sparkle 2 tools in `~/.local/share/sparkle/bin`, and the Sparkle EdDSA private key in the login Keychain (account `RockieBrowserSwitch`).
+2. Run `make patch` (or `minor` / `major`). The script bumps the version, archives, signs, notarizes the app and DMG with `asc`, signs the Sparkle zip, writes `appcast.xml`, commits, tags, pushes and creates the GitHub release.
+3. Dry run (no push, no release): `make release-dry`.
+
+The app checks `https://github.com/MikeChongCan/RockieBrowserSwitch/releases/latest/download/appcast.xml` for updates.

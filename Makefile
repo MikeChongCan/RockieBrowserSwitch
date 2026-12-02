@@ -1,4 +1,4 @@
-.PHONY: build install run clean lint format check test logs setup release patch minor major
+.PHONY: build install run clean lint format check test logs setup release-dry patch minor major
 
 APP_NAME = BrowserClutch
 PROJECT = $(APP_NAME).xcodeproj/project.pbxproj
@@ -21,14 +21,14 @@ build:
 # Install to /Applications
 install: build
 	@echo "Installing..."
-	@pkill $(APP_NAME) 2>/dev/null || true
+	@pkill RockieBrowserSwitch 2>/dev/null || true
 	@sleep 0.5
-	@cp -R $(BUILD_DIR)/$(APP_NAME).app $(INSTALL_DIR)/
-	@echo "Installed to $(INSTALL_DIR)/$(APP_NAME).app"
+	@cp -R $(BUILD_DIR)/RockieBrowserSwitch.app $(INSTALL_DIR)/
+	@echo "Installed to $(INSTALL_DIR)/RockieBrowserSwitch.app"
 
 # Run the app
 run:
-	@open $(INSTALL_DIR)/$(APP_NAME).app
+	@open $(INSTALL_DIR)/RockieBrowserSwitch.app
 
 # Build, install, and run
 all: install run
@@ -78,35 +78,15 @@ clean:
 version:
 	@grep 'MARKETING_VERSION' $(PROJECT) | head -1 | sed 's/.*= //' | tr -d ';'
 
-# Release helpers
-patch: _bump_patch _release
-minor: _bump_minor _release
-major: _bump_major _release
-
-_get_version = $(shell grep 'MARKETING_VERSION' $(PROJECT) | head -1 | sed 's/.*= //' | tr -d ';')
-
-_bump_patch:
-	$(eval V := $(shell echo $(_get_version) | awk -F. '{print $$1"."$$2"."$$3+1}'))
-	@sed -i '' 's/MARKETING_VERSION = .*/MARKETING_VERSION = $(V);/' $(PROJECT)
-	@echo "Bumped to $(V)"
-
-_bump_minor:
-	$(eval V := $(shell echo $(_get_version) | awk -F. '{print $$1"."$$2+1".0"}'))
-	@sed -i '' 's/MARKETING_VERSION = .*/MARKETING_VERSION = $(V);/' $(PROJECT)
-	@echo "Bumped to $(V)"
-
-_bump_major:
-	$(eval V := $(shell echo $(_get_version) | awk -F. '{print $$1+1".0.0"}'))
-	@sed -i '' 's/MARKETING_VERSION = .*/MARKETING_VERSION = $(V);/' $(PROJECT)
-	@echo "Bumped to $(V)"
-
-_release:
-	$(eval V := $(_get_version))
-	@git add $(PROJECT)
-	@git commit -m "Release v$(V)"
-	@git tag v$(V)
-	@git push && git push origin v$(V)
-	@echo "Released v$(V)"
+# Release (local: sign, notarize with asc, Sparkle, GitHub Releases)
+patch:
+	@scripts/release.sh patch
+minor:
+	@scripts/release.sh minor
+major:
+	@scripts/release.sh major
+release-dry:
+	@SKIP_PUSH=1 scripts/release.sh patch
 
 # Help
 help:
@@ -134,4 +114,5 @@ help:
 	@echo "  version     - Show current version"
 	@echo "  patch       - Release patch (1.0.0 -> 1.0.1)"
 	@echo "  minor       - Release minor (1.0.0 -> 1.1.0)"
-	@echo "  major       - Release major (1.0.0 -> 2.0.0)"
+	@echo "  major       - Release major (1.0.0 -> 2.0.0)
+	@echo "  release-dry - Build, sign, notarize; no push, no GitHub release"

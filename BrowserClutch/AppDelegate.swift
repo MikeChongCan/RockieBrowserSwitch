@@ -22,7 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        log.info("BrowserClutch launched")
+        log.info("RockieBrowserSwitch launched")
         observeConfig()
         observeMenuBar()
     }

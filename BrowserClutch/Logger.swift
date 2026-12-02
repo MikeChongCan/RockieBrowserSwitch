@@ -24,7 +24,7 @@ enum LogLevel: Int, Comparable {
 final class Logger {
     static let shared = Logger()
 
-    private let osLog = os.Logger(subsystem: "com.browserclutch.app", category: "main")
+    private let osLog = os.Logger(subsystem: "com.rockiestar.RockieBrowserSwitch", category: "main")
     private let formatter: ISO8601DateFormatter = {
         let f = ISO8601DateFormatter()
         return f

@@ -57,7 +57,7 @@
 		A2000015 /* Notifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifications.swift; sourceTree = "<group>"; };
 		A2000016 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
 		A2000017 /* RuleRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuleRow.swift; sourceTree = "<group>"; };
-		A3000001 /* BrowserClutch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BrowserClutch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A3000001 /* RockieBrowserSwitch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RockieBrowserSwitch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		FCC9BCD32F242F2D00F36C20 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
 		B2000001 /* SourceMatchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourceMatchTests.swift; sourceTree = "<group>"; };
 		B2000002 /* DomainMatchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DomainMatchTests.swift; sourceTree = "<group>"; };
@@ -134,7 +134,7 @@
 		A5000003 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				A3000001 /* BrowserClutch.app */,
+				A3000001 /* RockieBrowserSwitch.app */,
 				B3000002 /* BrowserClutchTests.xctest */,
 			);
 			name = Products;
@@ -160,7 +160,7 @@
 				SP000002 /* Sparkle */,
 			);
 			productName = BrowserClutch;
-			productReference = A3000001 /* BrowserClutch.app */;
+			productReference = A3000001 /* RockieBrowserSwitch.app */;
 			productType = "com.apple.product-type.application";
 		};
 		B6000001 /* BrowserClutchTests */ = {
@@ -409,8 +409,11 @@
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 0.1.2;
-				PRODUCT_BUNDLE_IDENTIFIER = com.browserclutch.app;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.rockiestar.RockieBrowserSwitch;
+				PRODUCT_MODULE_NAME = BrowserClutch;
+				PRODUCT_NAME = RockieBrowserSwitch;
+				DEVELOPMENT_TEAM = DH5UQL44AR;
+				ENABLE_HARDENED_RUNTIME = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 			};
@@ -432,8 +435,11 @@
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 0.1.2;
-				PRODUCT_BUNDLE_IDENTIFIER = com.browserclutch.app;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.rockiestar.RockieBrowserSwitch;
+				PRODUCT_MODULE_NAME = BrowserClutch;
+				PRODUCT_NAME = RockieBrowserSwitch;
+				DEVELOPMENT_TEAM = DH5UQL44AR;
+				ENABLE_HARDENED_RUNTIME = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 			};
@@ -448,11 +454,11 @@
 				DEAD_CODE_STRIPPING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 0.1.2;
-				PRODUCT_BUNDLE_IDENTIFIER = com.browserclutch.app.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.rockiestar.RockieBrowserSwitch.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BrowserClutch.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/BrowserClutch";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RockieBrowserSwitch.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/RockieBrowserSwitch";
 			};
 			name = Debug;
 		};
@@ -465,11 +471,11 @@
 				DEAD_CODE_STRIPPING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 0.1.2;
-				PRODUCT_BUNDLE_IDENTIFIER = com.browserclutch.app.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.rockiestar.RockieBrowserSwitch.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BrowserClutch.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/BrowserClutch";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RockieBrowserSwitch.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/RockieBrowserSwitch";
 			};
 			name = Release;
 		};

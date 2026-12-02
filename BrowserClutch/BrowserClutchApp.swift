@@ -8,7 +8,7 @@ struct BrowserClutchApp: App {
     @StateObject private var updaterViewModel = UpdaterViewModel()
 
     var body: some Scene {
-        MenuBarExtra("BrowserClutch", image: "MenuBarIcon", isInserted: Binding(
+        MenuBarExtra("RockieBrowserSwitch", image: "MenuBarIcon", isInserted: Binding(
             get: { !hideMenuBarIcon },
             set: { hideMenuBarIcon = !$0 }
         )) {
@@ -21,13 +21,13 @@ struct BrowserClutchApp: App {
         }
         .commands {
             CommandGroup(replacing: .appInfo) {
-                Button("About Browser Clutch") {
+                Button("About RockieBrowserSwitch") {
                     openWindow(id: "about")
                 }
             }
         }
 
-        Window("About Browser Clutch", id: "about") {
+        Window("About RockieBrowserSwitch", id: "about") {
             AboutView()
         }
         .windowResizability(.contentSize)

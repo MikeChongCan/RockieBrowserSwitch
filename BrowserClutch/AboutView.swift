@@ -16,7 +16,7 @@ struct AboutView: View {
                 .frame(width: 96, height: 96)
 
             VStack(spacing: 4) {
-                Text("Browser Clutch")
+                Text("RockieBrowserSwitch")
                     .font(.title2)
                     .fontWeight(.semibold)
 

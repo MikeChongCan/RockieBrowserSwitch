@@ -39,7 +39,7 @@ struct SettingsView: View {
             Divider()
             quitSection
         }
-        .background(WindowAccessor(title: "Browser Clutch"))
+        .background(WindowAccessor(title: "RockieBrowserSwitch"))
         .frame(width: 540, height: 520)
         .onAppear(perform: load)
         .onChange(of: defaultBrowser) { _, _ in autosave() }
@@ -52,7 +52,7 @@ struct SettingsView: View {
             HStack(spacing: 8) {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .foregroundColor(.orange)
-                Text("Browser Clutch is not set as your default browser")
+                Text("RockieBrowserSwitch is not set as your default browser")
                     .font(.callout)
                 Spacer()
                 Button("Set as Default...") {
@@ -223,7 +223,7 @@ struct SettingsView: View {
                 if isDefault {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundColor(.green)
-                    Text("Browser Clutch is your default browser")
+                    Text("RockieBrowserSwitch is your default browser")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 } else {
@@ -251,7 +251,7 @@ struct SettingsView: View {
     private var quitSection: some View {
         HStack {
             Spacer()
-            Button("Quit Browser Clutch") {
+            Button("Quit RockieBrowserSwitch") {
                 NSApp.terminate(nil)
             }
             .controlSize(.large)
