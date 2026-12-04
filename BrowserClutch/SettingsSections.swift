@@ -9,12 +9,18 @@ struct BrowserListSection: View {
     let browsersWithDeniedProfileAccess: Set<String>
     let onRefresh: () -> Void
     let onToggleHidden: (String, Bool) -> Void
+    @State private var profileImportError = ""
 
     var body: some View {
         SettingsSection(title: "BROWSERS", subtitle: "Discovered apps that can open links") {
             Button("Refresh Browsers", systemImage: "arrow.clockwise", action: onRefresh)
-            if !browsersWithDeniedProfileAccess.isEmpty {
-                Text("macOS blocked profile access for \(blockedProfileBrowserNames). Go to System Settings > Privacy & Security > Files & Folders > RockieBrowserSwitch and allow access to the browser’s data. Then click Refresh Browsers.")
+            if browsersWithDeniedProfileAccess.contains(where: ProfileDiscovery.canImportProfiles(for:)) {
+                Text("To load or update Chrome profiles, click Load Profiles next to the browser and open its data folder.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if !otherBlockedProfileBrowserNames.isEmpty {
+                Text("macOS blocked profile access for \(otherBlockedProfileBrowserNames). Allow access in System Settings > Privacy & Security > Files & Folders, then click Refresh Browsers.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -34,10 +40,20 @@ struct BrowserListSection: View {
                 }
             }
         }
+        .alert("Couldn’t Load Profiles", isPresented: Binding(
+            get: { !profileImportError.isEmpty },
+            set: { if !$0 { profileImportError = "" } }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(profileImportError)
+        }
     }
 
-    private var blockedProfileBrowserNames: String {
-        browsers.filter { browsersWithDeniedProfileAccess.contains($0.bundleId) }.map(\.name).joined(separator: ", ")
+    private var otherBlockedProfileBrowserNames: String {
+        browsers.filter {
+            browsersWithDeniedProfileAccess.contains($0.bundleId) && !ProfileDiscovery.canImportProfiles(for: $0.bundleId)
+        }.map(\.name).joined(separator: ", ")
     }
 
     private func row(for browser: BrowserInfo) -> some View {
@@ -57,12 +73,39 @@ struct BrowserListSection: View {
 
             Spacer()
 
+            if ProfileDiscovery.canImportProfiles(for: browser.bundleId) {
+                Button("Load Profiles…") {
+                    loadProfiles(for: browser)
+                }
+                .accessibilityLabel("Load \(browser.name) Profiles")
+                .controlSize(.small)
+            }
+
             Toggle("Hide this app", isOn: Binding(
                 get: { hiddenBrowsers.contains(browser.bundleId) },
                 set: { onToggleHidden(browser.bundleId, $0) }
             ))
             .toggleStyle(.checkbox)
             .font(.caption)
+        }
+    }
+
+    private func loadProfiles(for browser: BrowserInfo) {
+        guard let descriptor = BrowserLauncher.descriptor(for: browser.bundleId),
+              let folder = descriptor.profileDirectoryURL() else { return }
+        let panel = NSOpenPanel()
+        panel.title = "Load \(browser.name) Profiles"
+        panel.message = "Open the \(folder.lastPathComponent) data folder to load profile names."
+        panel.directoryURL = folder
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        guard panel.runModal() == .OK, let selectedFolder = panel.url else { return }
+
+        do {
+            try ProfileDiscovery.importProfiles(from: selectedFolder, for: descriptor, expectedFolder: folder)
+            onRefresh()
+        } catch {
+            profileImportError = error.localizedDescription
         }
     }
 }

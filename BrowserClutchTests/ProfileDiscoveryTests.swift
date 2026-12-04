@@ -239,10 +239,11 @@ final class ProfileDiscoveryTests: XCTestCase {
 
     private func descriptor(
         family: BrowserFamily,
-        profileDataDir: String?
+        profileDataDir: String?,
+        bundleId: String = "com.example.browser"
     ) -> BrowserDescriptor {
         BrowserDescriptor(
-            bundleId: "com.example.browser",
+            bundleId: bundleId,
             displayName: "Example",
             family: family,
             privateFlag: nil,
@@ -251,6 +252,43 @@ final class ProfileDiscoveryTests: XCTestCase {
             appURL: URL(fileURLWithPath: "/Applications/Example.app"),
             channel: ""
         )
+    }
+
+    func testImportedChromeProfilesSurviveDeniedAccessAndExcludeDeletedProfiles() throws {
+        let folder = try makeTempDir()
+        let suite = "BrowserClutchTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        let stateFile = folder.appendingPathComponent("Local State")
+        defer {
+            defaults.removePersistentDomain(forName: suite)
+            try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: stateFile.path)
+            try? FileManager.default.removeItem(at: folder)
+        }
+
+        let chrome = descriptor(family: .chromium, profileDataDir: "Google/Chrome", bundleId: "com.google.Chrome")
+        let beta = descriptor(family: .chromium, profileDataDir: "Google/Chrome Beta", bundleId: "com.google.Chrome.beta")
+        let defaultProfile = folder.appendingPathComponent("Default", isDirectory: true)
+        let otherProfile = folder.appendingPathComponent("Profile 1", isDirectory: true)
+        try FileManager.default.createDirectory(at: defaultProfile, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: otherProfile, withIntermediateDirectories: true)
+        try Data(localState.utf8).write(to: stateFile)
+
+        XCTAssertThrowsError(try ProfileDiscovery.importProfiles(
+            from: folder, for: chrome, expectedFolder: folder.appendingPathComponent("Other"), defaults: defaults
+        ))
+        XCTAssertEqual(try ProfileDiscovery.importProfiles(
+            from: folder, for: chrome, expectedFolder: folder, defaults: defaults
+        ), 2)
+
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: stateFile.path)
+        try FileManager.default.removeItem(at: otherProfile)
+        let chromeInventory = ProfileDiscovery.settingsInventory(for: chrome, dataDir: folder, defaults: defaults)
+        let betaInventory = ProfileDiscovery.settingsInventory(for: beta, dataDir: folder, defaults: defaults)
+
+        XCTAssertTrue(chromeInventory.accessDenied)
+        XCTAssertEqual(chromeInventory.profiles.map(\.id), ["Default"])
+        XCTAssertTrue(betaInventory.accessDenied)
+        XCTAssertTrue(betaInventory.profiles.isEmpty)
     }
 
     func testProfilesForChromiumUsesLocalState() throws {

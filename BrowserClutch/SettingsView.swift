@@ -21,6 +21,7 @@ struct WindowAccessor: NSViewRepresentable {
 }
 
 struct SettingsView: View {
+    private static let discoveryQueue = DispatchQueue(label: "com.rockiestar.RockieBrowserSwitch.settings-discovery", qos: .userInitiated)
     @State private var defaultBrowser = ""
     @State private var defaultProfile: String?
     @State private var rules: [RuleItem] = []
@@ -285,7 +286,7 @@ struct SettingsView: View {
     /// Hidden browsers are kept in the full list so the "Hide this app" toggles
     /// stay visible; the UI filters them at render time.
     private func reloadDiscovery() {
-        DispatchQueue.global(qos: .userInitiated).async {
+        Self.discoveryQueue.async {
             let descriptors = BrowserDiscovery.discover(
                 candidateAppURLs: BrowserScan.candidateAppURLs(),
                 metadataProvider: LiveBrowserMetadataProvider()
@@ -304,7 +305,7 @@ struct SettingsView: View {
             var profiles: [String: [BrowserProfile]] = [:]
             var deniedProfileAccess: Set<String> = []
             for descriptor in descriptors where descriptor.supportsProfiles {
-                let inventory = ProfileDiscovery.settingsInventory(for: descriptor)
+                let inventory = ProfileDiscovery.settingsInventory(for: descriptor, dataDir: descriptor.profileDirectoryURL())
                 profiles[descriptor.bundleId] = inventory.profiles
                 if inventory.accessDenied {
                     deniedProfileAccess.insert(descriptor.bundleId)

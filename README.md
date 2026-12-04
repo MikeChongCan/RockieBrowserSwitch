@@ -40,6 +40,8 @@
 - **XDG config** — Uses `~/.config/browserclutch/`
 - **Zero config start** — Works out of the box with sensible defaults
 
+For Chrome or Chrome Beta on macOS 27, open **Settings → Browsers**, click **Load Profiles…** next to the channel, then click **Open** in the folder picker. RockieBrowserSwitch saves the profile names and directory IDs so routing can use them after a restart. Use **Load Profiles…** again after creating or renaming a profile.
+
 ---
 
 ## Screenshots

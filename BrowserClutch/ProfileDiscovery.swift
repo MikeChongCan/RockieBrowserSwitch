@@ -4,13 +4,29 @@ import Foundation
 ///
 /// `id` is the value handed to the browser on the command line: the profile
 /// directory name for Chromium browsers, the INI `Name` for Gecko browsers.
-struct BrowserProfile: Identifiable, Equatable {
+struct BrowserProfile: Identifiable, Equatable, Codable {
     let id: String
     let displayName: String
 }
 
 enum ProfileDiscovery {
-    private static let log = Logger.shared
+    private static let chromeChannels: Set<String> = ["com.google.Chrome", "com.google.Chrome.beta"]
+
+    enum ImportError: LocalizedError {
+        case wrongFolder
+        case noProfiles
+
+        var errorDescription: String? {
+            switch self {
+            case .wrongFolder: return "Select the data folder shown for this browser."
+            case .noProfiles: return "No profiles were found. Open this browser and create a profile, then try again."
+            }
+        }
+    }
+
+    static func canImportProfiles(for bundleId: String) -> Bool {
+        chromeChannels.contains(bundleId)
+    }
 
     // MARK: - Chromium
 
@@ -46,17 +62,57 @@ enum ProfileDiscovery {
         return chromium(localStateData: data)
     }
 
-    static func settingsInventory(for descriptor: BrowserDescriptor) -> (profiles: [BrowserProfile], accessDenied: Bool) {
-        guard descriptor.family == .chromium, let dataDir = descriptor.profileDirectoryURL() else {
-            return (profiles(for: descriptor), false)
+    /// Stores only the names and directory IDs read after the user selects the channel's folder.
+    @discardableResult
+    static func importProfiles(
+        from selectedFolder: URL,
+        for descriptor: BrowserDescriptor,
+        expectedFolder: URL,
+        defaults: UserDefaults = .standard
+    ) throws -> Int {
+        guard canImportProfiles(for: descriptor.bundleId),
+              selectedFolder.resolvingSymlinksInPath().path == expectedFolder.resolvingSymlinksInPath().path else {
+            throw ImportError.wrongFolder
         }
 
+        let imported = try readChromiumProfiles(dataDir: selectedFolder)
+            .filter { profileDirectoryExists($0.id, in: selectedFolder) }
+        guard !imported.isEmpty else { throw ImportError.noProfiles }
+        defaults.set(try JSONEncoder().encode(imported), forKey: importedProfileKey(for: descriptor))
+        return imported.count
+    }
+
+    static func settingsInventory(
+        for descriptor: BrowserDescriptor,
+        dataDir: URL?,
+        defaults: UserDefaults = .standard
+    ) -> (profiles: [BrowserProfile], accessDenied: Bool) {
+        guard let dataDir else { return ([], false) }
+        guard descriptor.family == .chromium else {
+            return (descriptor.family == .gecko ? firefoxProfiles(dataDir: dataDir) : [], false)
+        }
         do {
             return (try readChromiumProfiles(dataDir: dataDir), false)
         } catch let error as NSError {
             let denied = error.domain == NSCocoaErrorDomain && error.code == NSFileReadNoPermissionError
-            return ([], denied)
+            guard denied, canImportProfiles(for: descriptor.bundleId),
+                  let data = defaults.data(forKey: importedProfileKey(for: descriptor)),
+                  let imported = try? JSONDecoder().decode([BrowserProfile].self, from: data) else {
+                return ([], denied)
+            }
+            return (imported.filter { profileDirectoryExists($0.id, in: dataDir) }, true)
         }
+    }
+
+    private static func importedProfileKey(for descriptor: BrowserDescriptor) -> String {
+        "importedBrowserProfiles.\(descriptor.bundleId)"
+    }
+
+    private static func profileDirectoryExists(_ id: String, in dataDir: URL) -> Bool {
+        guard !id.isEmpty, id != ".", id != "..", !id.contains("/") else { return false }
+        var isDirectory: ObjCBool = false
+        let path = dataDir.appendingPathComponent(id, isDirectory: true).path
+        return FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory) && isDirectory.boolValue
     }
 
     // MARK: - Gecko
@@ -94,18 +150,8 @@ enum ProfileDiscovery {
             .homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Application Support")
     ) -> [BrowserProfile] {
-        guard let dataDir = descriptor.profileDirectoryURL(applicationSupport: applicationSupport) else {
-            return []
-        }
-
-        switch descriptor.family {
-        case .chromium:
-            return chromiumProfiles(dataDir: dataDir)
-        case .gecko:
-            return firefoxProfiles(dataDir: dataDir)
-        case .webkitSafari, .webkitOther:
-            return []
-        }
+        let dataDir = descriptor.profileDirectoryURL(applicationSupport: applicationSupport)
+        return settingsInventory(for: descriptor, dataDir: dataDir).profiles
     }
 
     /// Verifies a configured profile still exists; a deleted or renamed profile
