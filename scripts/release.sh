@@ -143,7 +143,7 @@ fi
 
 step "Commit, tag, push"
 git add "$PBXPROJ" BrowserClutch/Info.plist
-git commit -m "Release $TAG"
+git commit -m "Release $TAG" -m "cosigned by OpenAI Codex at M5 Max"
 git tag -a "$TAG" -m "Release $TAG"
 git -c credential.helper= -c "credential.helper=!f(){ echo username=$GH_USER; echo password=\$GH_TOKEN; }; f" push origin main "$TAG"
 

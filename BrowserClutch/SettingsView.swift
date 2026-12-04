@@ -30,7 +30,7 @@ struct SettingsView: View {
     @State private var apps: [AppInfo] = []
     @State private var hiddenBrowsers: Set<String> = []
     @State private var profilesByBrowser: [String: [BrowserProfile]] = [:]
-    @State private var defaultBrowserProfiles: [BrowserProfile] = []
+    @State private var browsersWithDeniedProfileAccess: Set<String> = []
     @State private var isDefault = true
     @State private var launchAtLogin = false
     @State private var hideIcon = false
@@ -50,10 +50,7 @@ struct SettingsView: View {
             // An app was installed or removed: rescan without touching config.
             reloadDiscovery()
         }
-        .onChange(of: defaultBrowser) { _, _ in
-            refreshDefaultProfiles()
-            autosave()
-        }
+        .onChange(of: defaultBrowser) { _, _ in autosave() }
         .onChange(of: defaultProfile) { _, _ in autosave() }
         .onChange(of: rules) { _, _ in autosave() }
     }
@@ -126,7 +123,14 @@ struct SettingsView: View {
     private var defaultBrowserSection: some View {
         SettingsSection(title: "DEFAULT BROWSER") {
             HStack(spacing: 12) {
-                Picker("", selection: $defaultBrowser) {
+                Picker("", selection: Binding(
+                    get: { defaultBrowser },
+                    set: { browser in
+                        guard browser != defaultBrowser else { return }
+                        defaultProfile = nil
+                        defaultBrowser = browser
+                    }
+                )) {
                     ForEach(browsers) { browser in
                         HStack(spacing: 8) {
                             if let icon = browser.icon {
@@ -149,6 +153,9 @@ struct SettingsView: View {
                         Divider()
                         ForEach(defaultBrowserProfiles) { profile in
                             Text(profile.displayName).tag(profile.id)
+                        }
+                        if defaultProfileMissing, let current = defaultProfile {
+                            Text("\(current) (unavailable)").tag(current)
                         }
                     }
                     .labelsHidden()
@@ -225,6 +232,7 @@ struct SettingsView: View {
                     apps: apps,
                     browsers: browsers,
                     profiles: profilesByBrowser[rules[index].browser] ?? [],
+                    profileAccessDenied: browsersWithDeniedProfileAccess.contains(rules[index].browser),
                     profileExists: profilesByBrowser[rules[index].browser]?
                         .contains { $0.id == rules[index].profile } ?? false,
                     canMoveUp: index > 0,
@@ -241,6 +249,8 @@ struct SettingsView: View {
         BrowserListSection(
             browsers: browsers,
             hiddenBrowsers: hiddenBrowsers,
+            browsersWithDeniedProfileAccess: browsersWithDeniedProfileAccess,
+            onRefresh: reloadDiscovery,
             onToggleHidden: setHidden
         )
     }
@@ -292,8 +302,13 @@ struct SettingsView: View {
                 .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
 
             var profiles: [String: [BrowserProfile]] = [:]
+            var deniedProfileAccess: Set<String> = []
             for descriptor in descriptors where descriptor.supportsProfiles {
-                profiles[descriptor.bundleId] = ProfileDiscovery.profiles(for: descriptor)
+                let inventory = ProfileDiscovery.settingsInventory(for: descriptor)
+                profiles[descriptor.bundleId] = inventory.profiles
+                if inventory.accessDenied {
+                    deniedProfileAccess.insert(descriptor.bundleId)
+                }
             }
 
             let sourceApps = AppDetector.detect()
@@ -302,20 +317,19 @@ struct SettingsView: View {
                 browsers = infos
                 apps = sourceApps
                 profilesByBrowser = profiles
-                refreshDefaultProfiles()
+                browsersWithDeniedProfileAccess = deniedProfileAccess
             }
         }
     }
 
-    /// Profiles for the selected default browser, and whether the configured
-    /// one is still installed. A missing profile is reported in the UI but never
-    /// silently cleared: the user may be about to reinstall the browser.
-    private func refreshDefaultProfiles() {
-        defaultBrowserProfiles = profilesByBrowser[defaultBrowser] ?? []
+    private var defaultBrowserProfiles: [BrowserProfile] {
+        profilesByBrowser[defaultBrowser] ?? []
     }
 
     private var defaultProfileMissing: Bool {
-        guard let current = defaultProfile, !defaultBrowserProfiles.isEmpty else { return false }
+        guard let current = defaultProfile, !browsersWithDeniedProfileAccess.contains(defaultBrowser) else {
+            return false
+        }
         return !defaultBrowserProfiles.contains { $0.id == current }
     }
 

@@ -38,9 +38,25 @@ enum ProfileDiscovery {
 
     /// Reads a Chromium browser's `Local State` from its profile data directory.
     static func chromiumProfiles(dataDir: URL) -> [BrowserProfile] {
-        let localState = dataDir.appendingPathComponent("Local State")
-        guard let data = try? Data(contentsOf: localState) else { return [] }
+        (try? readChromiumProfiles(dataDir: dataDir)) ?? []
+    }
+
+    private static func readChromiumProfiles(dataDir: URL) throws -> [BrowserProfile] {
+        let data = try Data(contentsOf: dataDir.appendingPathComponent("Local State"))
         return chromium(localStateData: data)
+    }
+
+    static func settingsInventory(for descriptor: BrowserDescriptor) -> (profiles: [BrowserProfile], accessDenied: Bool) {
+        guard descriptor.family == .chromium, let dataDir = descriptor.profileDirectoryURL() else {
+            return (profiles(for: descriptor), false)
+        }
+
+        do {
+            return (try readChromiumProfiles(dataDir: dataDir), false)
+        } catch let error as NSError {
+            let denied = error.domain == NSCocoaErrorDomain && error.code == NSFileReadNoPermissionError
+            return ([], denied)
+        }
     }
 
     // MARK: - Gecko

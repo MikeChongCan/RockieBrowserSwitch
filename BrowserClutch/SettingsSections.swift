@@ -6,10 +6,18 @@ import SwiftUI
 struct BrowserListSection: View {
     let browsers: [BrowserInfo]
     let hiddenBrowsers: Set<String>
+    let browsersWithDeniedProfileAccess: Set<String>
+    let onRefresh: () -> Void
     let onToggleHidden: (String, Bool) -> Void
 
     var body: some View {
         SettingsSection(title: "BROWSERS", subtitle: "Discovered apps that can open links") {
+            Button("Refresh Browsers", systemImage: "arrow.clockwise", action: onRefresh)
+            if !browsersWithDeniedProfileAccess.isEmpty {
+                Text("macOS blocked profile access for \(blockedProfileBrowserNames). Go to System Settings > Privacy & Security > Files & Folders > RockieBrowserSwitch and allow access to the browser’s data. Then click Refresh Browsers.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if browsers.isEmpty {
                 HStack {
                     Text("No browsers found")
@@ -26,6 +34,10 @@ struct BrowserListSection: View {
                 }
             }
         }
+    }
+
+    private var blockedProfileBrowserNames: String {
+        browsers.filter { browsersWithDeniedProfileAccess.contains($0.bundleId) }.map(\.name).joined(separator: ", ")
     }
 
     private func row(for browser: BrowserInfo) -> some View {
@@ -85,6 +97,7 @@ struct ConfigSectionView: View {
     let status: String
     let hasError: Bool
     let onReload: () -> Void
+    @State private var copiedPrompt = false
 
     var body: some View {
         SettingsSection(title: "CONFIG") {
@@ -94,6 +107,15 @@ struct ConfigSectionView: View {
                 } label: {
                     Label("Open Config Folder", systemImage: "folder")
                 }
+
+                Button {
+                    let clipboard = NSPasteboard.general
+                    clipboard.clearContents()
+                    copiedPrompt = clipboard.setString(Self.rulesPrompt, forType: .string)
+                } label: {
+                    Label(copiedPrompt ? "Prompt Copied" : "Copy AI Prompt", systemImage: "doc.on.doc")
+                }
+                .help("Copy instructions for editing routing rules with an AI coding assistant")
 
                 Spacer()
 
@@ -115,6 +137,23 @@ struct ConfigSectionView: View {
             }
         }
     }
+
+    private static let rulesPrompt = """
+    Edit my RockieBrowserSwitch routing rules in ~/.config/browserclutch/config.json.
+    Read the existing JSON first. If you cannot access the file, ask me to paste it.
+    Apply only the changes I ask for. Preserve unrelated rules, existing IDs, top-level settings and the schema version.
+    Use unique string IDs for new rules. Higher integer priority wins; ties follow file order.
+    Each rule requires a browser bundle ID and at least one matcher: source, domain, or both.
+    Match both when both are set. Source accepts bundle_id, name, or a regular expression in pattern.
+    Domain matches the URL host and accepts exact, a glob in pattern, or contains. Use one of these per rule.
+    Optional keys: profile (profile ID), private (boolean), and new_window (boolean).
+    Chrome uses com.google.Chrome. Chrome Beta uses com.google.Chrome.beta. Use the chosen channel’s profile
+    directory name (for example, Default or Profile 1). Ask for the ID if it is unknown.
+    Validate the result as JSON and summarize the changes. If you cannot edit the file, return the complete revised JSON.
+    After saving, ask me to click Reload in RockieBrowserSwitch Settings.
+
+    Changes I want:
+    """
 }
 
 /// STATUS row: whether RockieBrowserSwitch is the system default browser.

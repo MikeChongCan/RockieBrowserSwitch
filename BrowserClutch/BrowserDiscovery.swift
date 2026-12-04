@@ -119,12 +119,11 @@ enum BrowserDiscovery {
             if BrowserCatalog.isExcluded(bundleId: bundleId) {
                 continue
             }
-            guard seenBundleIds.insert(bundleId).inserted else { continue }
-
             let entry = BrowserCatalog.entry(forBundleId: bundleId)
             guard qualifies(metadata: metadata, entry: entry, appURL: appURL, provider: metadataProvider) else {
                 continue
             }
+            guard seenBundleIds.insert(bundleId).inserted else { continue }
 
             descriptors.append(
                 descriptor(
@@ -277,12 +276,18 @@ enum BrowserScan {
         ]
     }()
 
-    /// Every `.app` bundle in the installation directories, in scan order.
+    /// Installed apps first, followed by other browsers registered with macOS.
+    static func candidateAppURLs() -> [URL] {
+        let webURL = URL(string: "https://example.com")!
+        return candidateAppURLs(registeredAppURLs: NSWorkspace.shared.urlsForApplications(toOpen: webURL))
+    }
+
     static func candidateAppURLs(
         in directories: [URL] = applicationDirectories,
+        registeredAppURLs: [URL],
         fileManager: FileManager = .default
     ) -> [URL] {
-        directories.flatMap { directory -> [URL] in
+        let installed = directories.flatMap { directory -> [URL] in
             guard let contents = try? fileManager.contentsOfDirectory(
                 at: directory,
                 includingPropertiesForKeys: nil
@@ -293,5 +298,6 @@ enum BrowserScan {
                 .filter { $0.pathExtension == "app" }
                 .sorted { $0.lastPathComponent < $1.lastPathComponent }
         }
+        return installed + registeredAppURLs.filter { $0.pathExtension == "app" }
     }
 }

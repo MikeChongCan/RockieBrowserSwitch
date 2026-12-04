@@ -393,9 +393,14 @@ final class BrowserDiscoveryTests: XCTestCase {
             withIntermediateDirectories: true
         )
 
-        let urls = BrowserScan.candidateAppURLs(in: [systemDir, userDir])
+        let registeredApp = root.appendingPathComponent("Other/Search.app")
+        let urls = BrowserScan.candidateAppURLs(
+            in: [systemDir, userDir],
+            registeredAppURLs: [registeredApp]
+        )
 
-        XCTAssertEqual(urls.count, 2)
+        XCTAssertEqual(urls.count, 3)
+        XCTAssertEqual(urls.last, registeredApp)
         // `NSTemporaryDirectory()` is a symlink target; compare resolved paths.
         XCTAssertEqual(
             urls.first?.resolvingSymlinksInPath().path,

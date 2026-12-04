@@ -6,6 +6,7 @@ struct RuleRow: View {
     let browsers: [BrowserInfo]
     /// Profiles for the currently selected browser; empty when unsupported.
     let profiles: [BrowserProfile]
+    let profileAccessDenied: Bool
     let profileExists: Bool
     let canMoveUp: Bool
     let canMoveDown: Bool
@@ -53,7 +54,7 @@ struct RuleRow: View {
     }
 
     private var warningMessage: String? {
-        guard selectedBrowser?.supportsProfiles == true, rule.profile != nil, !profileExists else {
+        guard selectedBrowser?.supportsProfiles == true, rule.profile != nil, !profileExists, !profileAccessDenied else {
             return nil
         }
         return "Profile not found, the default profile will be used"
@@ -160,7 +161,16 @@ struct RuleRow: View {
     }
 
     private var browserPicker: some View {
-        Picker("", selection: $rule.browser) {
+        Picker("", selection: Binding(
+            get: { rule.browser },
+            set: { browser in
+                guard browser != rule.browser else { return }
+                var updatedRule = rule
+                updatedRule.browser = browser
+                updatedRule.profile = nil
+                rule = updatedRule
+            }
+        )) {
             ForEach(browsers) { browser in
                 HStack(spacing: 6) {
                     if let icon = browser.icon {
@@ -184,6 +194,9 @@ struct RuleRow: View {
             Divider()
             ForEach(profiles) { profile in
                 Text(profile.displayName).tag(profile.id)
+            }
+            if !profileExists, let current = rule.profile {
+                Text("\(current) (unavailable)").tag(current)
             }
         }
         .labelsHidden()
